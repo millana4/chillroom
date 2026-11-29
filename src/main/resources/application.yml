@@ -19,3 +19,7 @@ management:
   endpoint:
     health:
       show-details: always
+
+jwt:
+  secret: 12345123451234512345123451234512345
+  expiration-minutes: 60
