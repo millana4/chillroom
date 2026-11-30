@@ -32,4 +32,16 @@ public class GlobalExceptionHandler {
         return new ApiError(message);
     }
 
+    @ExceptionHandler(ContentNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiError handleNotFound(ContentNotFoundException e) {
+        return new ApiError(e.getMessage());
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiError handleForbidden(ForbiddenException e) {
+        return new ApiError(e.getMessage());
+    }
+
 }
