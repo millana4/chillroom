@@ -55,7 +55,7 @@ public class ArticleService {
     }
 
     private Article findById(Long id) {
-        return articleRepository.findById(id).orElseThrow(() -> new ContentNotFoundException("Article", id))
+        return articleRepository.findById(id).orElseThrow(() -> new ContentNotFoundException("Article", id));
     }
 
     private ArticleResponse toResponse(Article article) {

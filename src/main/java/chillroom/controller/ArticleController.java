@@ -33,12 +33,12 @@ public class ArticleController {
         return articleService.create(request, principal.getName());
     }
 
-    @PutMapping("{/id}")
+    @PutMapping("/{id}")
     public ArticleResponse update(@PathVariable Long id, @Valid @RequestBody ArticleRequest request, Principal principal) {
         return articleService.update(id, request, principal.getName());
     }
 
-    @DeleteMapping("{/id}")
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id, Principal principal) {
         articleService.delete(id, principal.getName());
