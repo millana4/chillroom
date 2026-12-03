@@ -1,5 +1,6 @@
 package chillroom.dto;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 public record ArticleResponse(
@@ -7,5 +8,5 @@ public record ArticleResponse(
         String title,
         String text,
         String author,
-        LocalDateTime publisedAt) {
+        LocalDateTime publisedAt) implements Serializable {
 }

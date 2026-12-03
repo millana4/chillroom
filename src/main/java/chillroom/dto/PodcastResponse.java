@@ -1,5 +1,6 @@
 package chillroom.dto;
 
+import java.io.Serializable;
 import java.util.List;
 
 public record PodcastResponse(
@@ -7,5 +8,5 @@ public record PodcastResponse(
         String title,
         String audioUrl,
         String author,
-        List<EpisodeDto> episodes) {
+        List<EpisodeDto> episodes) implements Serializable {
 }

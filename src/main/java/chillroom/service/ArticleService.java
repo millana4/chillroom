@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import chillroom.config.RedisConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,6 +25,7 @@ public class ArticleService {
     private final ArticleRepository articleRepository;
     private final UserRepository userRepository;
 
+    @CacheEvict(cacheNames = RedisConfig.ARTICLES_CACHE, allEntries = true)
     public ArticleResponse create(ArticleRequest request, String username) {
         User owner = userRepository.findByUsername(username).orElseThrow(() -> new BadCredentialsException("Not found"));
         Article article = new Article();
@@ -32,14 +36,17 @@ public class ArticleService {
         return toResponse(articleRepository.save(article));
     }
 
+    @Cacheable(cacheNames = RedisConfig.ARTICLES_CACHE, key = "'all'")
     public List<ArticleResponse> getAll() {
         return articleRepository.findAll().stream().map(this::toResponse).toList();
     }
 
+    @Cacheable(cacheNames = RedisConfig.ARTICLES_CACHE, key = "#id")
     public ArticleResponse getById(Long id) {
         return toResponse(findById(id));
     }
 
+    @CacheEvict(cacheNames = RedisConfig.ARTICLES_CACHE, allEntries = true)
     public ArticleResponse update(Long id, ArticleRequest request, String username) {
         Article article = findById(id);
         ContentAccess.checkOwner(article.getOwner(), username);
@@ -48,6 +55,7 @@ public class ArticleService {
         return toResponse(article);
     }
 
+    @CacheEvict(cacheNames = RedisConfig.ARTICLES_CACHE, allEntries = true)
     public void delete(Long id, String username) {
         Article article = findById(id);
         ContentAccess.checkOwner(article.getOwner(), username);
