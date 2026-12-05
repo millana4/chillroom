@@ -11,9 +11,11 @@ public class ViewCounterService {
     public static final String VIDEO = "video";
     public static final String PODCAST = "podcast";
     private  final StringRedisTemplate redisTemplate;
+    private final RatingService ratingService;
 
     public long increment(String contentType, Long id) {
         Long views = redisTemplate.opsForValue().increment(key(contentType, id));
+        ratingService.hit(contentType, id);
         return views == null ? 0 : views;
     }
 
