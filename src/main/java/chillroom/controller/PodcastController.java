@@ -2,7 +2,10 @@ package chillroom.controller;
 
 import chillroom.dto.PodcastRequest;
 import chillroom.dto.PodcastResponse;
+import chillroom.dto.ViewsResponse;
 import chillroom.service.PodcastService;
+import chillroom.service.ViewCounterService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,15 +19,19 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PodcastController {
     private final PodcastService podcastService;
+    private final ViewCounterService viewCounterService;
 
     @GetMapping
     public List<PodcastResponse> getAll() {
         return podcastService.getAll();
     }
 
+    @Operation(summary = "Get podcast by id")
     @GetMapping("/{id}")
     public PodcastResponse getById(@PathVariable Long id) {
-        return podcastService.getById(id);
+        PodcastResponse podcast = podcastService.getById(id);
+        viewCounterService.increment(ViewCounterService.PODCAST, id);
+        return podcast;
     }
 
     @PostMapping
@@ -42,5 +49,11 @@ public class PodcastController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id, Principal principal) {
         podcastService.delete(id, principal.getName());
+    }
+
+    @Operation(summary = "Get podcast views")
+    @GetMapping("/{id}/views")
+    public ViewsResponse getViews(@PathVariable Long id) {
+        return new ViewsResponse(viewCounterService.getViews(ViewCounterService.PODCAST, id));
     }
 }

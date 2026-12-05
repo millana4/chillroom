@@ -2,7 +2,10 @@ package chillroom.controller;
 
 import chillroom.dto.VideoRequest;
 import chillroom.dto.VideoResponse;
+import chillroom.dto.ViewsResponse;
 import chillroom.service.VideoService;
+import chillroom.service.ViewCounterService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,15 +19,19 @@ import java.util.List;
 @RequiredArgsConstructor
 public class VideoController {
     private final VideoService videoService;
+    private final ViewCounterService viewCounterService;
 
     @GetMapping
     public List<VideoResponse> getAll() {
         return videoService.getAll();
     }
 
+    @Operation(summary = "Get video by id")
     @GetMapping("/{id}")
     public VideoResponse getById(@PathVariable Long id) {
-        return videoService.getById(id);
+        VideoResponse video = videoService.getById(id);
+        viewCounterService.increment(ViewCounterService.VIDEO, id);
+        return video;
     }
 
     @PostMapping
@@ -43,5 +50,11 @@ public class VideoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id, Principal principal) {
         videoService.delete(id, principal.getName());
+    }
+
+    @Operation(summary = "Get video views")
+    @GetMapping("/{id}/views")
+    public ViewsResponse getViews(@PathVariable Long id) {
+        return new ViewsResponse(viewCounterService.getViews(ViewCounterService.VIDEO, id));
     }
 }

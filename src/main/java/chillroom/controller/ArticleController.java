@@ -2,7 +2,9 @@ package chillroom.controller;
 
 import chillroom.dto.ArticleRequest;
 import chillroom.dto.ArticleResponse;
+import chillroom.dto.ViewsResponse;
 import chillroom.service.ArticleService;
+import chillroom.service.ViewCounterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ArticleController {
     private final ArticleService articleService;
+    private final ViewCounterService viewCounterService;
 
     @Operation(summary = "Get all articles")
     @GetMapping
@@ -29,7 +32,9 @@ public class ArticleController {
     @Operation(summary = "Get an article by id")
     @GetMapping("/{id}")
     public ArticleResponse getById(@PathVariable Long id) {
-        return articleService.getById(id);
+        ArticleResponse article = articleService.getById(id);
+        viewCounterService.increment(ViewCounterService.ARTICLE, id);
+        return article;
     }
 
     @Operation(summary = "Create an article")
@@ -50,5 +55,11 @@ public class ArticleController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id, Principal principal) {
         articleService.delete(id, principal.getName());
+    }
+
+    @Operation(summary = "Get number of views of articles")
+    @GetMapping("/{id}/views")
+    public ViewsResponse getViews(@PathVariable Long id) {
+        return new ViewsResponse(viewCounterService.getViews(ViewCounterService.ARTICLE, id));
     }
 }
