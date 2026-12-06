@@ -8,5 +8,5 @@ public record ArticleResponse(
         String title,
         String text,
         String author,
-        LocalDateTime publisedAt) implements Serializable {
+        LocalDateTime publishedAt) implements Serializable {
 }
