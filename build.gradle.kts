@@ -61,3 +61,7 @@ tasks.jacocoTestCoverageVerification {
         }
     }
 }
+
+tasks.bootJar {
+    archiveFileName.set("app.jar")
+}
