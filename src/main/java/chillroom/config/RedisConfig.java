@@ -3,7 +3,6 @@ package chillroom.config;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.cache.RedisCache;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -26,6 +25,7 @@ public class RedisConfig {
                 .disableCachingNullValues();
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(config)
+                .enableStatistics()
                 .withInitialCacheConfigurations(Map.of(
                         ARTICLES_CACHE, config,
                         VIDEOS_CACHE, config,

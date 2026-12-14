@@ -26,7 +26,7 @@ public class Article {
     @Column(nullable = false)
     private LocalDateTime publishedAt;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id")
     private User owner;
 }

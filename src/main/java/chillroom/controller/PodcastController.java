@@ -7,6 +7,8 @@ import chillroom.service.PodcastService;
 import chillroom.service.ViewCounterService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +24,10 @@ public class PodcastController {
     private final ViewCounterService viewCounterService;
 
     @GetMapping
-    public List<PodcastResponse> getAll() {
-        return podcastService.getAll();
+    public List<PodcastResponse> getAll(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "30") @Min(1) @Max(100) int size) {
+        return podcastService.getAll(page, size);
     }
 
     @Operation(summary = "Get podcast by id")

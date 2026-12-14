@@ -61,7 +61,7 @@ class ArticleControllerTest {
 
     @Test
     void getAllReturnsList() throws Exception {
-        when(articleService.getAll()).thenReturn(List.of(response));
+        when(articleService.getAll(0, 30)).thenReturn(List.of(response));
 
         mockMvc.perform(get("/api/articles"))
                 .andExpect(status().isOk())

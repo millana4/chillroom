@@ -7,21 +7,28 @@ spring:
     username: chillroom
     password: chillroom
   jpa:
+    open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        default_batch_fetch_size: 30
   data:
     redis:
       host: localhost
       port: 6380
+      timeout: 300ms
+      connect-timeout: 300ms
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,caches
+        include: health,prometheus
   endpoint:
     health:
-      show-details: always
+      show-details: never
 
 jwt:
   secret: 12345123451234512345123451234512345

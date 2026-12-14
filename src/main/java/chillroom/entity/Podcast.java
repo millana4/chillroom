@@ -24,7 +24,7 @@ public class Podcast {
     @Column(nullable = false)
     private String audioUrl;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id")
     private User owner;
 

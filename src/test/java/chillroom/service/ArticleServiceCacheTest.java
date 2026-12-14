@@ -1,5 +1,6 @@
 package chillroom.service;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
@@ -13,6 +14,7 @@ import chillroom.entity.User;
 import chillroom.repository.ArticleRepository;
 import chillroom.repository.UserRepository;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +24,8 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 @SpringJUnitConfig(ArticleServiceCacheTest.TestConfig.class)
@@ -92,5 +96,16 @@ class ArticleServiceCacheTest {
         articleService.getById(1L);
 
         verify(articleRepository, times(3)).findById(1L);
+    }
+
+    @Test
+    void listPagesAreCachedSeparately() {
+        when(articleRepository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(article)));
+
+        articleService.getAll(0, 30);
+        articleService.getAll(0, 30);
+        articleService.getAll(1, 30);
+
+        verify(articleRepository, times(2)).findAll(any(Pageable.class));
     }
 }

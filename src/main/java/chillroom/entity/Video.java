@@ -24,7 +24,7 @@ public class Video {
     @Column(nullable = false)
     private Integer durationSeconds;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id")
     private User owner;
 }

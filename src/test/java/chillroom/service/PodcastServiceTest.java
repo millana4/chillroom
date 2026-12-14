@@ -16,6 +16,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.BadCredentialsException;
 
 import java.util.List;
@@ -107,10 +109,10 @@ class PodcastServiceTest {
     @Test
     void getAllReturnsAllPodcasts() {
         User anna = user("anna");
-        when(podcastRepository.findAll()).thenReturn(List.of(podcast(1L, "First", anna), podcast(2L, "Second", anna)));
+        when(podcastRepository.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(podcast(1L, "First", anna), podcast(2L, "Second", anna))));
 
-        List<PodcastResponse> result = podcastService.getAll();
-
+        List<PodcastResponse> result = podcastService.getAll(0, 30);
         assertThat(result).extracting(PodcastResponse::title).containsExactly("First", "Second");
     }
 

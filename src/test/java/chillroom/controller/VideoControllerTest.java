@@ -58,7 +58,7 @@ class VideoControllerTest {
 
     @Test
     void getAllReturnsList() throws Exception {
-        when(videoService.getAll()).thenReturn(List.of(response));
+        when(videoService.getAll(0, 30)).thenReturn(List.of(response));
 
         mockMvc.perform(get("/api/videos"))
                 .andExpect(status().isOk())

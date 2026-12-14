@@ -19,6 +19,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -39,7 +40,6 @@ class AuthServiceTest {
 
     @Test
     void registerSavesUserWithEncodedPassword() {
-        when(userRepository.existsByUsername("anna")).thenReturn(false);
         when(passwordEncoder.encode("123456")).thenReturn("hash");
 
         authService.register(new AuthRequest("anna", "123456"));
@@ -52,11 +52,11 @@ class AuthServiceTest {
 
     @Test
     void registerThrowsWhenUsernameTaken() {
-        when(userRepository.existsByUsername("anna")).thenReturn(true);
+        when(userRepository.save(any(User.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate"));
 
         assertThatThrownBy(() -> authService.register(new AuthRequest("anna", "123456")))
                 .isInstanceOf(UserAlreadyExistsException.class);
-        verify(userRepository, never()).save(any());
     }
 
     @Test

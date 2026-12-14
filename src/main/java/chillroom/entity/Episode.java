@@ -21,7 +21,7 @@ public class Episode {
     @Column(nullable = false)
     private Integer durationSeconds;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name ="podcast_id")
     private  Podcast podcast;
 }

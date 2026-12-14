@@ -61,7 +61,7 @@ class PodcastControllerTest {
 
     @Test
     void getAllReturnsList() throws Exception {
-        when(podcastService.getAll()).thenReturn(List.of(response));
+        when(podcastService.getAll(0, 30)).thenReturn(List.of(response));
 
         mockMvc.perform(get("/api/podcasts"))
                 .andExpect(status().isOk())

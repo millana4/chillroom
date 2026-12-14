@@ -1,11 +1,13 @@
 package chillroom.service;
 
+import chillroom.config.RedisMetrics;
 import chillroom.dto.RatingEntry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.DefaultTypedTuple;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
@@ -16,8 +18,8 @@ import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.startsWith;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -29,6 +31,9 @@ class RatingServiceTest {
 
     @Mock
     private ZSetOperations<String, String> zSetOperations;
+
+    @Mock
+    private RedisMetrics redisMetrics;
 
     @InjectMocks
     private RatingService ratingService;
@@ -62,5 +67,23 @@ class RatingServiceTest {
         when(zSetOperations.reverseRangeWithScores(startsWith("top:podcast:"), eq(0L), eq(9L))).thenReturn(null);
 
         assertThat(ratingService.top("podcast", 10)).isEmpty();
+    }
+
+    @Test
+    void hitDoesNotThrowWhenRedisIsDown() {
+        when(redisTemplate.opsForZSet()).thenReturn(zSetOperations);
+        when(zSetOperations.incrementScore(anyString(), anyString(), anyDouble()))
+                .thenThrow(new RedisConnectionFailureException("unavalable"));
+        assertThatCode(() -> ratingService.hit("article", 5L)).doesNotThrowAnyException();
+        verify(redisMetrics).error("rating", "hit");
+    }
+
+    @Test
+    void topReturnsEmptyListWhenRedisIsDown() {
+        when(redisTemplate.opsForZSet()).thenReturn(zSetOperations);
+        when(zSetOperations.reverseRangeWithScores(anyString(), eq(0L), eq(9L)))
+                .thenThrow(new RedisConnectionFailureException("unavalable"));
+        assertThat(ratingService.top("article", 10)).isEmpty();
+        verify(redisMetrics).error("rating", "top");
     }
 }

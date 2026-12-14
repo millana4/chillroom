@@ -8,6 +8,8 @@ import chillroom.exception.ContentNotFoundException;
 import chillroom.repository.ArticleRepository;
 import chillroom.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,9 +38,9 @@ public class ArticleService {
         return toResponse(articleRepository.save(article));
     }
 
-    @Cacheable(cacheNames = RedisConfig.ARTICLES_CACHE, key = "'all'")
-    public List<ArticleResponse> getAll() {
-        return articleRepository.findAll().stream().map(this::toResponse).toList();
+    @Cacheable(cacheNames = RedisConfig.ARTICLES_CACHE, key = "#page + '-' + #size")
+    public List<ArticleResponse> getAll(int page, int size) {
+        return articleRepository.findAll(PageRequest.of(page, size, Sort.by("id"))).stream().map(this::toResponse).toList();
     }
 
     @Cacheable(cacheNames = RedisConfig.ARTICLES_CACHE, key = "#id")

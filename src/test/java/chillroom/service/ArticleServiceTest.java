@@ -13,6 +13,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.BadCredentialsException;
 
 import java.time.LocalDateTime;
@@ -82,9 +84,10 @@ class ArticleServiceTest {
     @Test
     void getAllReturnsAllArticles() {
         User anna = user("anna");
-        when(articleRepository.findAll()).thenReturn(List.of(article(1L, "First", anna), article(2L, "Second", anna)));
+        when(articleRepository.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(article(1L, "First", anna), article(2L, "Second", anna))));
 
-        List<ArticleResponse> result = articleService.getAll();
+        List<ArticleResponse> result = articleService.getAll(0, 30);
 
         assertThat(result).extracting(ArticleResponse::title).containsExactly("First", "Second");
     }

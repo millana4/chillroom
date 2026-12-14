@@ -26,6 +26,7 @@ Backend CMS мультиформатного медиапортала: стат�
     - `@Cacheable` / `@CacheEvict` для статей, видео и подкастов (кэши `articles`, `videos`, `podcasts`, TTL 10 минут);
     - атомарные счётчики просмотров на `INCR` (ключи `views:{тип}:{id}`);
     - Sorted Set с рейтингом «Топ-10 за час» (ключи `top:{тип}:{yyyyMMddHH}`, TTL 1 час).
+- Метрики (Micrometer, `/actuator/prometheus`)
 - Документация API в Swagger.
 
 ## Запуск с помощью Docker Compose
@@ -68,6 +69,9 @@ docker compose ps
 
 ## Тесты
 
+- Модульные тесты (Mockito).
+- Интеграционные тесты на Postgres и Redis (Testcontainers):
+
 ```bash
 ./gradlew test jacocoTestReport
 ./gradlew jacocoTestCoverageVerification
@@ -106,8 +110,35 @@ docker compose exec -T redis redis-cli get "views:article:$ID"
 Проверка рейтинга ZSET:
 ```bash
 curl -s localhost:8081/api/rating/article; echo
-docker compose exec -T redis redis-cli zrevrange "top:article:$(date +%Y%m%d%H)" 0 9 withscores
-docker compose exec -T redis redis-cli ttl "top:article:$(date +%Y%m%d%H)"
+KEY=$(docker compose exec -T redis redis-cli --scan --pattern 'top:article:*' | head -1)
+docker compose exec -T redis redis-cli zrevrange "$KEY" 0 9 withscores
+docker compose exec -T redis redis-cli ttl "$KEY"
+```
+
+Проверка работы при зависшем Redis- ответ 200, просмотры 0, рейтинг пустой:
+```bash
+docker compose pause redis
+curl -s -o /dev/null -w '%{http_code} %{time_total}s\n' localhost:8081/api/articles/$ID
+curl -s localhost:8081/api/articles/$ID/views; echo
+curl -s localhost:8081/api/rating/article; echo
+docker compose unpause redis
+```
+
+Проверка health и закрытых служебных эндпоинтов:
+```bash
+curl -s localhost:8081/actuator/health; echo
+curl -s -o /dev/null -w '%{http_code}\n' localhost:8081/actuator/prometheus
+curl -s -o /dev/null -w '%{http_code}\n' -X DELETE localhost:8081/actuator/caches
+```
+Ожидаемо: статус `UP`, затем `401` и `401`.
+
+Проверка метрик 
+Пользователь регистрируется, затем повторная регистрация вернёт 409:
+```bash
+U=demo; P=123456
+curl -s -o /dev/null -X POST localhost:8081/api/auth/register -H 'Content-Type: application/json' -d "{\"username\":\"$U\",\"password\":\"$P\"}"
+TOKEN=$(curl -s -X POST localhost:8081/api/auth/login -H 'Content-Type: application/json' -d "{\"username\":\"$U\",\"password\":\"$P\"}" | sed -E 's/.*"token":"([^"]+)".*/\1/')
+curl -s -H "Authorization: Bearer $TOKEN" localhost:8081/actuator/prometheus | grep -E '^(cache_gets_total|redis_errors_total|lettuce_command_completion_seconds_count)'
 ```
 
 Проверка хранения в Postgres пользователей и статей:
@@ -119,6 +150,17 @@ docker compose exec -T postgres psql -U chillroom -d chillroom -c "select a.id, 
 Проверка подкастов и эпизодов:
 ```bash
 docker compose exec -T postgres psql -U chillroom -d chillroom -c "select p.id, p.title, e.title as episode, e.duration_seconds from podcasts p join episodes e on e.podcast_id = p.id order by p.id, e.id;"
+```
+
+Проверка миграций Flyway:
+```bash
+docker compose exec -T postgres psql -U chillroom -d chillroom -c "select version, description, success from flyway_schema_history;"
+```
+
+Проверка настроек Redis в Compose - лимит памяти и политика:
+```bash
+docker compose exec -T redis redis-cli config get maxmemory
+docker compose exec -T redis redis-cli config get maxmemory-policy
 ```
 
 Проверка тестов:

@@ -6,6 +6,8 @@ import chillroom.dto.ViewsResponse;
 import chillroom.service.ArticleService;
 import chillroom.service.ViewCounterService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -25,8 +27,10 @@ public class ArticleController {
 
     @Operation(summary = "Get all articles")
     @GetMapping
-    public List<ArticleResponse> getAll() {
-        return articleService.getAll();
+    public List<ArticleResponse> getAll(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "30") @Min(1) @Max(100) int size) {
+        return articleService.getAll(page, size);
     }
 
     @Operation(summary = "Get an article by id")

@@ -6,6 +6,7 @@ import chillroom.entity.User;
 import chillroom.exception.UserAlreadyExistsException;
 import chillroom.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,13 +19,14 @@ public class AuthService {
     private final JwtService jwtService;
 
     public void register(AuthRequest request) {
-        if (userRepository.existsByUsername(request.username())) {
-            throw new UserAlreadyExistsException(request.username());
-        }
         User user = new User();
         user.setUsername(request.username());
         user.setPassword(passwordEncoder.encode(request.password()));
-        userRepository.save(user);
+        try {
+            userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new UserAlreadyExistsException(request.username());
+        }
     }
 
     public AuthResponse login(AuthRequest request) {

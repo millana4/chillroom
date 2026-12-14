@@ -1,5 +1,6 @@
 package chillroom.service;
 
+import chillroom.dto.ArticleResponse;
 import chillroom.dto.VideoRequest;
 import chillroom.dto.VideoResponse;
 import chillroom.entity.User;
@@ -13,6 +14,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.BadCredentialsException;
 
 import java.util.List;
@@ -81,10 +84,10 @@ class VideoServiceTest {
     @Test
     void getAllReturnsAllVideos() {
         User anna = user("anna");
-        when(videoRepository.findAll()).thenReturn(List.of(video(1L, "First", anna), video(2L, "Second", anna)));
+        when(videoRepository.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(video(1L, "First", anna), video(2L, "Second", anna))));
 
-        List<VideoResponse> result = videoService.getAll();
-
+        List<VideoResponse> result = videoService.getAll(0, 30);
         assertThat(result).extracting(VideoResponse::title).containsExactly("First", "Second");
     }
 
